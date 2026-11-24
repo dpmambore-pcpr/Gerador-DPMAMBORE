@@ -58,6 +58,13 @@ button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;fle
   .card.config-accordion .section-toggle{min-width:104px}
   .card.config-accordion .section-body{padding:12px}
 }
+
+#configSection1:not(.collapsed){overflow:visible}
+.catalogo-pesquisa{position:relative}
+.catalogo-opcoes{position:absolute;z-index:10;top:100%;left:0;right:0;max-height:16rem;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px #0002;color:var(--ink);font-size:13px;font-weight:400}
+.catalogo-opcoes>div{padding:9px 10px}
+.catalogo-opcoes [role=option]{cursor:pointer}
+.catalogo-opcoes [role=option]:hover,.catalogo-opcoes [aria-selected=true]{background:#e7f1ec}
 </style>
 </head>
 <body>
@@ -71,11 +78,11 @@ button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;fle
 <div class="section-head"><h2>1. Cabeçalho institucional e brasão</h2><div class="actions"><button class="secondary restore-mini" id="restoreHeader" type="button">Restaurar cabeçalho original</button><button class="secondary restore-mini" id="restoreLogo" type="button">Restaurar brasão original</button></div><button class="section-toggle" type="button" aria-expanded="false" aria-controls="configSectionBody1"><span class="toggle-label">Abrir</span><span class="chevron" aria-hidden="true">⌄</span></button></div>
 <div class="section-body" id="configSectionBody1" hidden>
 <div class="grid">
-<label class="full">Estado<input id="estadoHeader"></label>
+<label class="full">Estado<input id="estadoHeader" list="estadosBrasil" autocomplete="off"><datalist id="estadosBrasil"></datalist></label>
 <label class="full">Secretaria / órgão superior<input id="secretaria"></label>
 <label class="full">Departamento / instituição<input id="departamento"></label>
-<label class="full">Subdivisão / regional<input id="subdivisao"></label>
-<label class="full">Unidade policial<input id="unidade"></label>
+<div class="full catalogo-pesquisa"><label for="subdivisao">Subdivisão / regional<input id="subdivisao" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="subdivisaoOpcoes" autocomplete="off" placeholder="Digite o número ou nome"></label><div class="catalogo-opcoes" id="subdivisaoOpcoes" role="listbox" aria-label="Subdivisões e regionais" hidden></div></div>
+<div class="full catalogo-pesquisa"><label for="unidade">Unidade policial<input id="unidade" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="unidadeOpcoes" autocomplete="off" placeholder="Digite parte do nome da unidade"></label><div class="catalogo-opcoes" id="unidadeOpcoes" role="listbox" aria-label="Unidades policiais" hidden></div></div>
 <label>Cidade<input id="cidade"></label><label>UF<input id="uf" maxlength="2"></label>
 </div>
 <div class="logo-row">
@@ -176,6 +183,479 @@ function normalizeServers(a){const out=[];(a||[]).forEach(x=>{if(typeof x==='str
 function maskCep(v){const d=String(v||'').replace(/\D/g,'').slice(0,8);return d.length>5?d.slice(0,2)+'.'+d.slice(2,5)+'-'+d.slice(5):d.length>2?d.slice(0,2)+'.'+d.slice(2):d}
 function status(t,err=false){const e=$('status');e.textContent=t;e.className='status show'+(err?' err':'');clearTimeout(status.t);status.t=setTimeout(()=>e.classList.remove('show'),5000)}
 function buildEndereco(){return [$('logradouro').value.trim(),$('numero').value.trim()].filter(Boolean).join(', ')}
+
+// Vínculos organizacionais: Decreto estadual 15.206/2026, arts. 197, 204, 211,
+// 213 e 214. Distritos do interior: diretório da DPI da Polícia Civil do Paraná.
+const catalogoUnidades = [
+  {number:1, name:"1ª Subdivisão Policial de Paranaguá", city:"Paranaguá", units:[
+    ["1ª Subdivisão Policial de Paranaguá — Sede","Paranaguá"],
+    ["Delegacia de Polícia de Guaratuba","Guaratuba"],
+    ["Delegacia de Polícia de Matinhos","Matinhos"],
+    ["Delegacia de Polícia de Antonina","Antonina"],
+    ["Delegacia de Polícia de Pontal do Paraná","Pontal do Paraná"],
+    ["Delegacia de Polícia de Morretes","Morretes"],
+    ["Delegacia de Homicídios","Paranaguá"]
+  ]},
+  {number:2, name:"2ª Subdivisão Policial de Laranjeiras do Sul", city:"Laranjeiras do Sul", units:[
+    ["2ª Subdivisão Policial de Laranjeiras do Sul — Sede","Laranjeiras do Sul"],
+    ["Delegacia de Polícia de Cantagalo","Cantagalo"],
+    ["Delegacia de Polícia de Palmital","Palmital"]
+  ]},
+  {number:3, name:"3ª Subdivisão Policial de São Mateus do Sul", city:"São Mateus do Sul", units:[
+    ["3ª Subdivisão Policial de São Mateus do Sul — Sede","São Mateus do Sul"],
+    ["Delegacia de Polícia de Rio Negro","Rio Negro"],
+    ["Delegacia de Polícia da Lapa","Lapa"],
+    ["Delegacia de Polícia de São João do Triunfo","São João do Triunfo"]
+  ]},
+  {number:4, name:"4ª Subdivisão Policial de União da Vitória", city:"União da Vitória", units:[
+    ["4ª Subdivisão Policial de União da Vitória — Sede","União da Vitória"],
+    ["Delegacia de Polícia de Mallet","Mallet"]
+  ]},
+  {number:5, name:"5ª Subdivisão Policial de Pato Branco", city:"Pato Branco", units:[
+    ["5ª Subdivisão Policial de Pato Branco — Sede","Pato Branco"],
+    ["Delegacia de Polícia de Palmas","Palmas"],
+    ["Delegacia de Polícia de São João","São João"],
+    ["Delegacia de Polícia de Coronel Vivida","Coronel Vivida"],
+    ["Delegacia de Polícia de Clevelândia","Clevelândia"],
+    ["Delegacia de Polícia de Chopinzinho","Chopinzinho"],
+    ["Delegacia de Polícia de Mangueirinha","Mangueirinha"]
+  ]},
+  {number:6, name:"6ª Subdivisão Policial de Foz do Iguaçu", city:"Foz do Iguaçu", units:[
+    ["6ª Subdivisão Policial de Foz do Iguaçu — Sede","Foz do Iguaçu"],
+    ["Delegacia de Polícia de Medianeira","Medianeira"],
+    ["Delegacia de Polícia de São Miguel do Iguaçu","São Miguel do Iguaçu"],
+    ["Delegacia de Homicídios","Foz do Iguaçu"],
+    ["Delegacia de Repressão a Furtos e Roubos de Veículos","Foz do Iguaçu"],
+    ["Delegacia do Adolescente","Foz do Iguaçu"]
+  ]},
+  {number:7, name:"7ª Subdivisão Policial de Umuarama", city:"Umuarama", units:[
+    ["7ª Subdivisão Policial de Umuarama — Sede","Umuarama"],
+    ["Delegacia de Polícia de Cruzeiro do Oeste","Cruzeiro do Oeste"],
+    ["Delegacia de Polícia de Goioerê","Goioerê"],
+    ["Delegacia de Polícia de Iporã","Iporã"],
+    ["Delegacia de Polícia de Altônia","Altônia"],
+    ["Delegacia de Polícia de Icaraíma","Icaraíma"],
+    ["Delegacia de Polícia de Alto Piquiri","Alto Piquiri"],
+    ["Delegacia de Polícia de Pérola","Pérola"],
+    ["Delegacia de Polícia de Xambrê","Xambrê"],
+    ["Delegacia de Homicídios","Umuarama"]
+  ]},
+  {number:8, name:"8ª Subdivisão Policial de Paranavaí", city:"Paranavaí", units:[
+    ["8ª Subdivisão Policial de Paranavaí — Sede","Paranavaí"],
+    ["Delegacia de Polícia de Loanda","Loanda"],
+    ["Delegacia de Polícia de Nova Esperança","Nova Esperança"],
+    ["Delegacia de Polícia de Nova Londrina","Nova Londrina"],
+    ["Delegacia de Polícia de Paranacity","Paranacity"],
+    ["Delegacia de Polícia de Alto Paraná","Alto Paraná"],
+    ["Delegacia de Polícia de Terra Rica","Terra Rica"],
+    ["Delegacia de Polícia de Paraíso do Norte","Paraíso do Norte"],
+    ["Delegacia de Polícia de Santa Isabel do Ivaí","Santa Isabel do Ivaí"]
+  ]},
+  {number:9, name:"9ª Subdivisão Policial de Maringá", city:"Maringá", units:[
+    ["9ª Subdivisão Policial de Maringá — Sede","Maringá"],
+    ["Delegacia de Polícia de Sarandi","Sarandi"],
+    ["Delegacia de Polícia de Marialva","Marialva"],
+    ["Delegacia de Polícia de Colorado","Colorado"],
+    ["Delegacia de Polícia de Mandaguari","Mandaguari"],
+    ["Delegacia de Polícia de Astorga","Astorga"],
+    ["Delegacia de Polícia de Mandaguaçu","Mandaguaçu"],
+    ["Delegacia de Polícia de Santa Fé","Santa Fé"],
+    ["Delegacia de Polícia de Paiçandu","Paiçandu"],
+    ["Delegacia de Homicídios","Maringá"],
+    ["Delegacia do Adolescente","Maringá"],
+    ["Delegacia de Repressão a Acidentes de Trânsito","Maringá"],
+    ["Delegacia de Repressão a Estelionatos","Maringá"],
+    ["Delegacia de Repressão a Furtos e Roubos de Veículos","Maringá"],
+    ["3º Distrito Policial de Maringá","Maringá"],
+    ["4º Distrito Policial de Maringá","Maringá"],
+    ["5º Distrito Policial de Maringá","Maringá"]
+  ]},
+  {number:10, name:"10ª Subdivisão Policial de Londrina", city:"Londrina", units:[
+    ["10ª Subdivisão Policial de Londrina — Sede","Londrina"],
+    ["Delegacia de Polícia de Cambé","Cambé"],
+    ["Delegacia de Polícia de Ibiporã","Ibiporã"],
+    ["Delegacia de Homicídios","Londrina"],
+    ["Delegacia do Adolescente","Londrina"],
+    ["Delegacia de Repressão a Acidentes de Trânsito","Londrina"],
+    ["Delegacia de Repressão a Furtos e Roubos de Veículos","Londrina"],
+    ["Delegacia de Repressão a Estelionatos","Londrina"],
+    ["1º Distrito Policial de Londrina","Londrina"],
+    ["2º Distrito Policial de Londrina","Londrina"],
+    ["3º Distrito Policial de Londrina","Londrina"],
+    ["4º Distrito Policial de Londrina","Londrina"],
+    ["5º Distrito Policial de Londrina","Londrina"],
+    ["6º Distrito Policial de Londrina","Londrina"],
+    ["1º Distrito Policial de Cambé","Cambé"]
+  ]},
+  {number:11, name:"11ª Subdivisão Policial de Cornélio Procópio", city:"Cornélio Procópio", units:[
+    ["11ª Subdivisão Policial de Cornélio Procópio — Sede","Cornélio Procópio"],
+    ["Delegacia de Polícia de Bandeirantes","Bandeirantes"],
+    ["Delegacia de Polícia de Andirá","Andirá"],
+    ["Delegacia de Polícia de Assaí","Assaí"],
+    ["Delegacia de Polícia de São Jerônimo da Serra","São Jerônimo da Serra"],
+    ["Delegacia de Polícia de Uraí","Uraí"],
+    ["Delegacia de Polícia de Santa Mariana","Santa Mariana"],
+    ["Delegacia de Polícia de Congonhinhas","Congonhinhas"],
+    ["Delegacia de Polícia de Nova Fátima","Nova Fátima"]
+  ]},
+  {number:12, name:"12ª Subdivisão Policial de Jacarezinho", city:"Jacarezinho", units:[
+    ["12ª Subdivisão Policial de Jacarezinho — Sede","Jacarezinho"],
+    ["Delegacia de Polícia de Santo Antônio da Platina","Santo Antônio da Platina"],
+    ["Delegacia de Polícia de Ibaiti","Ibaiti"],
+    ["Delegacia de Polícia de Wenceslau Braz","Wenceslau Braz"],
+    ["Delegacia de Polícia de Siqueira Campos","Siqueira Campos"],
+    ["Delegacia de Polícia de Cambará","Cambará"],
+    ["Delegacia de Polícia de Ribeirão do Pinhal","Ribeirão do Pinhal"],
+    ["Delegacia de Polícia de Joaquim Távora","Joaquim Távora"],
+    ["Delegacia de Polícia de Tomazina","Tomazina"],
+    ["Delegacia de Polícia de Carlópolis","Carlópolis"],
+    ["Delegacia de Polícia de Ribeirão Claro","Ribeirão Claro"]
+  ]},
+  {number:13, name:"13ª Subdivisão Policial de Ponta Grossa", city:"Ponta Grossa", units:[
+    ["13ª Subdivisão Policial de Ponta Grossa — Sede","Ponta Grossa"],
+    ["Delegacia de Polícia de Irati","Irati"],
+    ["Delegacia de Polícia de Castro","Castro"],
+    ["Delegacia de Polícia de Imbituva","Imbituva"],
+    ["Delegacia de Polícia de Palmeira","Palmeira"],
+    ["Delegacia de Polícia de Jaguariaíva","Jaguariaíva"],
+    ["Delegacia de Polícia de Rebouças","Rebouças"],
+    ["Delegacia de Polícia de Arapoti","Arapoti"],
+    ["Delegacia de Polícia de Piraí Do Sul","Piraí Do Sul"],
+    ["Delegacia de Polícia de Sengés","Sengés"],
+    ["Delegacia de Polícia de Teixeira Soares","Teixeira Soares"],
+    ["Delegacia de Polícia de Ipiranga","Ipiranga"],
+    ["Delegacia de Homicídios","Ponta Grossa"],
+    ["Delegacia do Adolescente","Ponta Grossa"],
+    ["1º Distrito Policial de Ponta Grossa","Ponta Grossa"],
+    ["2º Distrito Policial de Ponta Grossa","Ponta Grossa"],
+    ["3º Distrito Policial de Ponta Grossa","Ponta Grossa"],
+    ["4º Distrito Policial de Ponta Grossa","Ponta Grossa"]
+  ]},
+  {number:14, name:"14ª Subdivisão Policial de Guarapuava", city:"Guarapuava", units:[
+    ["14ª Subdivisão Policial de Guarapuava — Sede","Guarapuava"],
+    ["Delegacia de Polícia de Pitanga","Pitanga"],
+    ["Delegacia de Polícia de Prudentópolis","Prudentópolis"],
+    ["Delegacia de Polícia de Pinhão","Pinhão"],
+    ["Delegacia de Polícia de Manoel Ribas","Manoel Ribas"],
+    ["Delegacia de Homicídios","Guarapuava"]
+  ]},
+  {number:15, name:"15ª Subdivisão Policial de Cascavel", city:"Cascavel", units:[
+    ["15ª Subdivisão Policial de Cascavel — Sede","Cascavel"],
+    ["Delegacia de Polícia de Quedas do Iguaçu","Quedas do Iguaçu"],
+    ["Delegacia de Polícia de Matelândia","Matelândia"],
+    ["Delegacia de Polícia de Catanduvas","Catanduvas"],
+    ["Delegacia de Polícia de Corbélia","Corbélia"],
+    ["Delegacia de Polícia de Capitão Leônidas Marques","Capitão Leônidas Marques"],
+    ["Delegacia de Polícia de Guaraniaçu","Guaraniaçu"],
+    ["Delegacia de Homicídios","Cascavel"],
+    ["Delegacia do Adolescente","Cascavel"],
+    ["Delegacia de Repressão a Estelionatos","Cascavel"],
+    ["Delegacia de Repressão a Furtos e Roubos de Veículos","Cascavel"],
+    ["1º Distrito Policial de Cascavel","Cascavel"],
+    ["2º Distrito Policial de Cascavel","Cascavel"]
+  ]},
+  {number:16, name:"16ª Subdivisão Policial de Campo Mourão", city:"Campo Mourão", units:[
+    ["16ª Subdivisão Policial de Campo Mourão — Sede","Campo Mourão"],
+    ["Delegacia de Polícia de Ubiratã","Ubiratã"],
+    ["Delegacia de Polícia de Peabiru","Peabiru"],
+    ["Delegacia de Polícia de Campina da Lagoa","Campina da Lagoa"],
+    ["Delegacia de Polícia de Iretama","Iretama"],
+    ["Delegacia de Polícia de Mamborê","Mamborê"]
+  ]},
+  {number:17, name:"17ª Subdivisão Policial de Apucarana", city:"Apucarana", units:[
+    ["17ª Subdivisão Policial de Apucarana — Sede","Apucarana"],
+    ["Delegacia de Polícia de Ivaiporã","Ivaiporã"],
+    ["Delegacia de Polícia de Jandaia do Sul","Jandaia do Sul"],
+    ["Delegacia de Polícia de Marilândia do Sul","Marilândia do Sul"],
+    ["Delegacia de Polícia de Faxinal","Faxinal"],
+    ["Delegacia de Polícia de São João do Ivaí","São João do Ivaí"],
+    ["Delegacia de Polícia de Grandes Rios","Grandes Rios"]
+  ]},
+  {number:18, name:"18ª Subdivisão Policial de Telêmaco Borba", city:"Telêmaco Borba", units:[
+    ["18ª Subdivisão Policial de Telêmaco Borba — Sede","Telêmaco Borba"],
+    ["Delegacia de Polícia de Tibagi","Tibagi"],
+    ["Delegacia de Polícia de Curiúva","Curiúva"],
+    ["Delegacia de Polícia de Reserva","Reserva"],
+    ["Delegacia de Polícia de Ortigueira","Ortigueira"],
+    ["Delegacia de Polícia de Cândido de Abreu","Cândido de Abreu"]
+  ]},
+  {number:19, name:"19ª Subdivisão Policial de Francisco Beltrão", city:"Francisco Beltrão", units:[
+    ["19ª Subdivisão Policial de Francisco Beltrão — Sede","Francisco Beltrão"],
+    ["Delegacia de Polícia de Dois Vizinhos","Dois Vizinhos"],
+    ["Delegacia de Polícia de Capanema","Capanema"],
+    ["Delegacia de Polícia de Realeza","Realeza"],
+    ["Delegacia de Polícia de Salto Do Lontra","Salto Do Lontra"],
+    ["Delegacia de Polícia de Salto Do Lontra","Salto Do Lontra"],
+    ["Delegacia de Polícia de Marmeleiro","Marmeleiro"],
+    ["Delegacia de Polícia de Santo Antônio do Sudoeste","Santo Antônio do Sudoeste"],
+    ["Delegacia de Polícia de Ampére","Ampére"],
+    ["Delegacia de Polícia de Barracão","Barracão"]
+  ]},
+  {number:20, name:"20ª Subdivisão Policial de Toledo", city:"Toledo", units:[
+    ["20ª Subdivisão Policial de Toledo — Sede","Toledo"],
+    ["Delegacia de Polícia de Marechal Cândido Rondon","Marechal Cândido Rondon"],
+    ["Delegacia de Polícia de Assis Chateaubriand","Assis Chateaubriand"],
+    ["Delegacia de Polícia de Palotina","Palotina"],
+    ["Delegacia de Polícia de Santa Helena","Santa Helena"],
+    ["Delegacia de Polícia de Guaíra","Guaíra"],
+    ["Delegacia de Polícia de Nova Aurora","Nova Aurora"],
+    ["Delegacia de Polícia de Terra Roxa","Terra Roxa"],
+    ["Delegacia de Polícia de Formosa do Oeste","Formosa do Oeste"],
+    ["Delegacia de Homicídios","Toledo"]
+  ]},
+  {number:21, name:"21ª Subdivisão Policial de Cianorte", city:"Cianorte", units:[
+    ["21ª Subdivisão Policial de Cianorte — Sede","Cianorte"],
+    ["Delegacia de Polícia de Cidade Gaúcha","Cidade Gaúcha"],
+    ["Delegacia de Polícia de Engenheiro Beltrão","Engenheiro Beltrão"],
+    ["Delegacia de Polícia de Terra Boa","Terra Boa"],
+    ["Delegacia de Polícia de Barbosa Ferraz","Barbosa Ferraz"]
+  ]},
+  {number:22, name:"22ª Subdivisão Policial de Arapongas", city:"Arapongas", units:[
+    ["22ª Subdivisão Policial de Arapongas — Sede","Arapongas"],
+    ["Delegacia de Polícia de Rolândia","Rolândia"],
+    ["Delegacia de Polícia de Porecatu","Porecatu"],
+    ["Delegacia de Polícia de Bela Vista do Paraíso","Bela Vista do Paraíso"],
+    ["Delegacia de Polícia de Centenário do Sul","Centenário do Sul"],
+    ["Delegacia de Polícia de Jaguapitã","Jaguapitã"],
+    ["Delegacia de Polícia de Sertanópolis","Sertanópolis"],
+    ["Delegacia de Polícia de Primeiro de Maio","Primeiro de Maio"]
+  ]},
+  {name:"Departamento de Polícia da Capital (DPCAP)", city:"Curitiba", units:[
+    ["1º Distrito Policial de Curitiba","Curitiba"],
+    ["2º Distrito Policial de Curitiba","Curitiba"],
+    ["3º Distrito Policial de Curitiba","Curitiba"],
+    ["4º Distrito Policial de Curitiba","Curitiba"],
+    ["5º Distrito Policial de Curitiba","Curitiba"],
+    ["6º Distrito Policial de Curitiba","Curitiba"],
+    ["7º Distrito Policial de Curitiba","Curitiba"],
+    ["8º Distrito Policial de Curitiba","Curitiba"],
+    ["9º Distrito Policial de Curitiba","Curitiba"],
+    ["10º Distrito Policial de Curitiba","Curitiba"],
+    ["11º Distrito Policial de Curitiba","Curitiba"],
+    ["12º Distrito Policial de Curitiba","Curitiba"],
+    ["13º Distrito Policial de Curitiba","Curitiba"],
+    ["1ª Central Regional de Flagrantes de Curitiba (1ª CRF)","Curitiba"],
+    ["Central de Controle de Mandados e Movimentação de Presos","Curitiba"]
+  ]},
+  {name:"Departamento de Polícia da Região Metropolitana (DPMETRO)", city:"Região Metropolitana de Curitiba", units:[
+    ["Delegacia Regional de Polícia Metropolitana de Almirante Tamandaré","Almirante Tamandaré"],
+    ["Delegacia Regional de Polícia Metropolitana de Araucária","Araucária"],
+    ["Delegacia Regional de Polícia Metropolitana de Bocaiúva do Sul","Bocaiúva do Sul"],
+    ["Delegacia Regional de Polícia Metropolitana de Campina Grande do Sul","Campina Grande do Sul"],
+    ["Delegacia Regional de Polícia Metropolitana de Campo Largo","Campo Largo"],
+    ["Delegacia Regional de Polícia Metropolitana de Cerro Azul","Cerro Azul"],
+    ["Delegacia Regional de Polícia Metropolitana de Colombo","Colombo"],
+    ["Delegacia Regional de Polícia Metropolitana de Fazenda Rio Grande","Fazenda Rio Grande"],
+    ["Delegacia Regional de Polícia Metropolitana de Pinhais","Pinhais"],
+    ["Delegacia Regional de Polícia Metropolitana de Piraquara","Piraquara"],
+    ["Delegacia Regional de Polícia Metropolitana de Quatro Barras","Quatro Barras"],
+    ["Delegacia Regional de Polícia Metropolitana de Rio Branco do Sul","Rio Branco do Sul"],
+    ["Delegacia Regional de Polícia Metropolitana de São José dos Pinhais","São José dos Pinhais"],
+    ["Delegacia de Homicídios de Almirante Tamandaré","Almirante Tamandaré"],
+    ["Delegacia de Homicídios de Araucária","Araucária"],
+    ["Delegacia de Homicídios de Campo Largo","Campo Largo"],
+    ["Delegacia de Homicídios de Colombo","Colombo"],
+    ["Delegacia de Homicídios de Fazenda Rio Grande","Fazenda Rio Grande"],
+    ["Delegacia de Homicídios de Pinhais","Pinhais"],
+    ["Delegacia de Homicídios de Piraquara","Piraquara"],
+    ["Delegacia de Homicídios de São José dos Pinhais","São José dos Pinhais"],
+    ["2ª Central Regional de Flagrantes da Região Metropolitana de Curitiba (2ª CRF)","São José dos Pinhais"],
+    ["Posto Policial de Atendimento ao Cidadão do Aeroporto Internacional Afonso Pena em São José dos Pinhais","São José dos Pinhais"],
+    ["Posto Policial de Atendimento ao Cidadão de Tijucas do Sul","Tijucas do Sul"],
+    ["Posto Policial de Atendimento ao Cidadão de Adrianópolis","Adrianópolis"],
+    ["Posto Policial de Atendimento ao Cidadão de Campo Magro","Campo Magro"]
+  ]}
+];
+const estadosBrasileiros = {
+  AC:'Acre', AL:'Alagoas', AP:'Amapá', AM:'Amazonas', BA:'Bahia', CE:'Ceará',
+  DF:'Distrito Federal', ES:'Espírito Santo', GO:'Goiás', MA:'Maranhão',
+  MT:'Mato Grosso', MS:'Mato Grosso do Sul', MG:'Minas Gerais', PA:'Pará',
+  PB:'Paraíba', PR:'Paraná', PE:'Pernambuco', PI:'Piauí', RJ:'Rio de Janeiro',
+  RN:'Rio Grande do Norte', RS:'Rio Grande do Sul', RO:'Rondônia', RR:'Roraima',
+  SC:'Santa Catarina', SP:'São Paulo', SE:'Sergipe', TO:'Tocantins'
+};
+
+function normalizarBusca(valor) {
+  return valor.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function ufDoEstado(valor) {
+  const termo = normalizarBusca(valor).replace(/^estado( d[aeo])? /, '');
+  return Object.keys(estadosBrasileiros).find(uf =>
+    termo === normalizarBusca(uf) || termo === normalizarBusca(estadosBrasileiros[uf])
+  );
+}
+
+const estadoInstitucional = $('estadoHeader');
+const campoSubdivisao = $('subdivisao');
+const campoUnidade = $('unidade');
+const campoCidade = $('cidade');
+const campoUf = $('uf');
+let vinculoInicial;
+let ufAnterior;
+
+for (const nome of Object.values(estadosBrasileiros)) {
+  const opcao = document.createElement('option');
+  opcao.value = nome;
+  $('estadosBrasil').append(opcao);
+}
+
+function subdivisaoAtual() {
+  const nome = normalizarBusca(campoSubdivisao.value);
+  return catalogoUnidades.find(grupo => normalizarBusca(grupo.name) === nome);
+}
+
+function preencherUnidade(unidade) {
+  campoCidade.value = unidade?.[1] || '';
+  campoCidade.dispatchEvent(new Event('input'));
+}
+
+function instalarBusca(campo, listar, escolher, instrucaoVazia) {
+  const lista = $(campo.id + 'Opcoes');
+  let ativo = -1;
+  let resultados = [];
+  const fechar = () => {
+    lista.hidden = true;
+    campo.setAttribute('aria-expanded', 'false');
+    campo.removeAttribute('aria-activedescendant');
+  };
+  const selecionar = indice => {
+    escolher(resultados[indice]);
+    fechar();
+  };
+  function mostrar(consulta) {
+    resultados = listar(normalizarBusca(consulta));
+    ativo = -1;
+    campo.removeAttribute('aria-activedescendant');
+    lista.replaceChildren();
+    resultados.forEach(({label}, indice) => {
+      const item = document.createElement('div');
+      item.id = lista.id + '-' + indice;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+      item.textContent = label;
+      item.addEventListener('mousedown', evento => evento.preventDefault());
+      item.addEventListener('click', () => selecionar(indice));
+      lista.append(item);
+    });
+    if (!resultados.length) {
+      const aviso = document.createElement('div');
+      aviso.setAttribute('role', 'presentation');
+      aviso.textContent = instrucaoVazia();
+      lista.append(aviso);
+    }
+    lista.hidden = false;
+    campo.setAttribute('aria-expanded', 'true');
+  }
+  const abrir = () => { if (ufDoEstado(estadoInstitucional.value) === 'PR') mostrar(''); };
+  campo.addEventListener('focus', abrir);
+  campo.addEventListener('click', () => { if (lista.hidden) abrir(); });
+  campo.addEventListener('input', () => {
+    if (ufDoEstado(estadoInstitucional.value) === 'PR') mostrar(campo.value);
+  });
+  campo.addEventListener('blur', fechar);
+  campo.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') fechar();
+    if (evento.key === 'Enter' && !lista.hidden && ativo >= 0) {
+      evento.preventDefault();
+      selecionar(ativo);
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(evento.key)) return;
+    if (lista.hidden) abrir();
+    if (lista.hidden || !resultados.length) return;
+    evento.preventDefault();
+    lista.children[ativo]?.setAttribute('aria-selected', 'false');
+    const passo = evento.key === 'ArrowDown' ? 1 : -1;
+    ativo = ativo < 0 && passo < 0 ? resultados.length - 1 :
+      (ativo + passo + resultados.length) % resultados.length;
+    const item = lista.children[ativo];
+    item.setAttribute('aria-selected', 'true');
+    campo.setAttribute('aria-activedescendant', item.id);
+    item.scrollIntoView({block:'nearest'});
+  });
+  return fechar;
+}
+
+const fecharSubdivisoes = instalarBusca(campoSubdivisao, termo =>
+  catalogoUnidades.filter(grupo => /^\d+$/.test(termo)
+    ? grupo.number === Number(termo)
+    : normalizarBusca(grupo.name + ' ' + grupo.city).includes(termo))
+    .map(grupo => ({label:grupo.name})),
+  ({label}) => {
+    const mudou = normalizarBusca(campoSubdivisao.value) !== normalizarBusca(label);
+    campoSubdivisao.value = label.toUpperCase();
+    if (mudou && !subdivisaoAtual().units.some(([nome]) =>
+      normalizarBusca(nome) === normalizarBusca(campoUnidade.value))) {
+      campoUnidade.value = '';
+      preencherUnidade();
+    }
+  },
+  () => 'Nenhuma subdivisão ou regional encontrada.'
+);
+
+const fecharUnidades = instalarBusca(campoUnidade, termo =>
+  (subdivisaoAtual()?.units || []).filter(([nome, cidade]) =>
+    normalizarBusca(nome).includes(termo) || normalizarBusca(cidade).includes(termo))
+    .map(unidade => ({label:unidade[0], unidade})),
+  ({unidade}) => {
+    campoUnidade.value = unidade[0].toUpperCase();
+    preencherUnidade(unidade);
+    campoUnidade.dispatchEvent(new Event('input'));
+    fecharUnidades();
+  },
+  () => subdivisaoAtual() ? 'Nenhuma unidade encontrada.' : 'Selecione primeiro a subdivisão ou regional.'
+);
+
+function lerVinculo() {
+  return [estadoInstitucional.value, campoSubdivisao.value, campoUnidade.value].map(normalizarBusca).join('|');
+}
+
+function carregarVinculo() {
+  vinculoInicial = lerVinculo();
+  ufAnterior = ufDoEstado(estadoInstitucional.value);
+  fecharSubdivisoes();
+  fecharUnidades();
+}
+
+estadoInstitucional.addEventListener('change', () => {
+  const uf = ufDoEstado(estadoInstitucional.value);
+  if (!uf) return;
+  const nome = estadosBrasileiros[uf];
+  const prefixo = {AL:'DE', GO:'DE', MG:'DE', MT:'DE', MS:'DE', PE:'DE',
+    RN:'DO', RO:'DE', RR:'DE', SC:'DE', SP:'DE', SE:'DE', ES:'DO', TO:'DO',
+    AP:'DO', DF:'DO', BA:'DA', PB:'DA'};
+  estadoInstitucional.value = ('ESTADO ' + (prefixo[uf] || 'DO') + ' ' + nome).toUpperCase();
+  if (ufAnterior && uf !== ufAnterior) {
+    campoSubdivisao.value = '';
+    campoUnidade.value = '';
+    preencherUnidade();
+  }
+  ufAnterior = uf;
+  campoUf.value = uf;
+  campoUf.dispatchEvent(new Event('input'));
+  fecharSubdivisoes();
+  fecharUnidades();
+});
+
+function validarVinculo() {
+  const uf = ufDoEstado(estadoInstitucional.value);
+  if (uf) campoUf.value = uf;
+  if (uf !== 'PR' || lerVinculo() === vinculoInicial) return true;
+  const grupo = subdivisaoAtual();
+  if (!grupo) {
+    status('Selecione uma subdivisão ou regional da lista.', true);
+    return false;
+  }
+  const unidade = grupo.units.find(([nome]) => normalizarBusca(nome) === normalizarBusca(campoUnidade.value));
+  if (!unidade) {
+    status('Selecione uma unidade vinculada à subdivisão ou regional escolhida.', true);
+    return false;
+  }
+  preencherUnidade(unidade);
+  return true;
+}
+
 function readForm(){
   cfg={...cfg,estadoHeader:$('estadoHeader').value.trim(),secretaria:$('secretaria').value.trim(),departamento:$('departamento').value.trim(),subdivisao:$('subdivisao').value.trim(),unidade:$('unidade').value.trim(),cidade:$('cidade').value.trim(),uf:$('uf').value.trim().toUpperCase().slice(0,2),logradouro:$('logradouro').value.trim(),numero:$('numero').value.trim(),bairro:$('bairro').value.trim(),cep:maskCep($('cep').value),email:$('email').value.trim(),fone:$('fone').value.trim(),site:$('site').value.trim(),assinaturaComplementar:$('assinaturaComplementar').value.trim(),drive:{clientId:$('driveClientId').value.trim(),apiKey:$('driveApiKey').value.trim(),appId:$('driveAppId').value.trim(),scope:'https://www.googleapis.com/auth/drive.file'},autoridades:normalizeAuthorities(autoridades),servidores:normalizeServers(servidores)};
   cfg.endereco=buildEndereco(); cfg.estado=(cfg.estadoHeader||'').replace(/^ESTADO\s+(DO|DE|DA)\s+/i,'')||'Paraná';
@@ -185,6 +665,7 @@ function readForm(){
 function fill(){
   cfg=API.normalize(cfg); autoridades=normalizeAuthorities(cfg.autoridades); servidores=normalizeServers(cfg.servidores);
   ['estadoHeader','secretaria','departamento','subdivisao','unidade','cidade','uf','logradouro','numero','bairro','cep','email','fone','site','assinaturaComplementar'].forEach(id=>$(id).value=cfg[id]||'');
+  carregarVinculo();
   $('driveClientId').value=cfg.drive?.clientId||'';$('driveApiKey').value=cfg.drive?.apiKey||'';$('driveAppId').value=cfg.drive?.appId||'';
   $('logoPreview').src=cfg.logo||ORIGINAL_LOGO;$('logoSource').textContent=cfg.logo?'Logo personalizado da Configuração Geral':'Brasão original';
   renderAuthorities();renderServers();renderDriveAuthorities();updateDriveIntegrationStatus();updateSummary();updatePreview();
@@ -310,13 +791,13 @@ async function resizeLogo(file){if(!file)return'';return new Promise((resolve,re
 $('pickLogo').onclick=()=>$('logoFile').click();$('logoFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{cfg.logo=await resizeLogo(f);$('logoPreview').src=cfg.logo;$('logoSource').textContent='Logo personalizado da Configuração Geral';}catch(_){alert('Não foi possível ler essa imagem.')}e.target.value='';};
 $('clearLogo').onclick=()=>{cfg.logo='';$('logoPreview').src=ORIGINAL_LOGO;$('logoSource').textContent='Brasão original';};
 
-$('restoreHeader').onclick=()=>{['estadoHeader','secretaria','departamento','subdivisao','unidade','cidade','uf'].forEach(id=>$(id).value=DEF[id]||'');status('Cabeçalho original restaurado no formulário. Clique em Salvar para aplicar.');};
+$('restoreHeader').onclick=()=>{['estadoHeader','secretaria','departamento','subdivisao','unidade','cidade','uf'].forEach(id=>$(id).value=DEF[id]||'');carregarVinculo();status('Cabeçalho original restaurado no formulário. Clique em Salvar para aplicar.');};
 $('restoreLogo').onclick=$('clearLogo').onclick;
 $('restoreFooter').onclick=()=>{['logradouro','numero','bairro','cep','email','fone','site'].forEach(id=>$(id).value=DEF[id]||'');status('Rodapé original restaurado no formulário. Clique em Salvar para aplicar.');};
 $('restoreAuthorities').onclick=()=>{autoridades=clone(DEF.autoridades);renderAuthorities();renderDriveAuthorities();updateSummary();updatePreview();status('Autoridades originais restauradas no formulário.');};
 $('restoreServers').onclick=()=>{servidores=clone(DEF.servidores);renderServers();status('Servidores originais restaurados no formulário.');};
 
-function saveAll(){const c=readForm();if(!c.unidade||!c.cidade||!c.uf)return status('Preencha unidade, cidade e UF.',true);if(c.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return status('Verifique o e-mail institucional.',true);cfg=API.save(c);fill();status('Configuração Geral salva e sincronizada, incluindo integração Google e destinos de assinatura deste navegador. Personalizações específicas dos módulos foram preservadas.');}
+function saveAll(){if(!validarVinculo())return;const c=readForm();if(!c.unidade||!c.cidade||!c.uf)return status('Preencha unidade, cidade e UF.',true);if(c.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email))return status('Verifique o e-mail institucional.',true);cfg=API.save(c);fill();status('Configuração Geral salva e sincronizada, incluindo integração Google e destinos de assinatura deste navegador. Personalizações específicas dos módulos foram preservadas.');}
 $('save').onclick=saveAll;$('saveBottom').onclick=saveAll;
 $('reset').onclick=()=>{if(!confirm('Deseja realmente restaurar a configuração original da Central PCPR? As configurações gerais personalizadas serão substituídas. As configurações específicas dos módulos e os dados operacionais não serão apagados.'))return;cfg=API.reset();fill();status('Configuração Geral original restaurada.');};
 $('export').onclick=()=>{const c=readForm(),b=new Blob([JSON.stringify(c,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='CONFIGURACAO_GERAL_PCPR_v2.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);};
